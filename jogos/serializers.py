@@ -33,3 +33,15 @@ class JogoSerializer(serializers.ModelSerializer):
                 "A data de lançamento não pode ser anterior a 01/01/1970."
             )
         return value
+
+class DescontoSerializer(serializers.Serializer):
+
+    percentual = serializers.IntegerField(
+        min_value=1,
+        max_value=90,
+        error_messages={
+            'min_value': 'O desconto deve ser de pelo menos 1%%.',
+            'max_value': 'O desconto não pode ultrapassar 90%%.',
+            'invalid': 'Informe um percentual válido.'
+        }
+    )
