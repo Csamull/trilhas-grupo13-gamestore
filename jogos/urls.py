@@ -1,5 +1,13 @@
-from django.urls import path
+
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from .views import JogoViewSet, resumo_jogos
+
+router = DefaultRouter()
+router.register(r"jogos", JogoViewSet, basename="jogo")
 
 urlpatterns = [
-    # Rotas da API serao implementadas pela equipe.
+    path("jogos/resumo/", resumo_jogos, name="jogos-resumo"),
+    path("", include(router.urls)),
 ]
