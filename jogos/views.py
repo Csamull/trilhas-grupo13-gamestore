@@ -2,6 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.db.models import Avg, Sum
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -12,6 +13,9 @@ from .serializers import DescontoSerializer, JogoSerializer
 class JogoViewSet(ModelViewSet):
     queryset = Jogo.objects.all()
     serializer_class = JogoSerializer
+    filter_backends = [SearchFilter, OrderingFilter]
+    search_fields = ["titulo"]
+    ordering_fields = ["preco", "titulo", "lancamento"]
 
     def get_queryset(self):
         queryset = Jogo.objects.all()
