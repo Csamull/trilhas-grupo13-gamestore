@@ -1,10 +1,12 @@
+from decimal import Decimal, ROUND_HALF_UP
 from django.db.models import Avg, Sum
+from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from .models import Jogo
-from .serializers import JogoSerializer
+from .serializers import DescontoSerializer, JogoSerializer
 
 
 class JogoViewSet(ModelViewSet):
@@ -37,4 +39,50 @@ class JogoViewSet(ModelViewSet):
                 "preco_medio": round(dados["preco_medio"] or 0, 2),
                 "estoque_total": dados["estoque_total"] or 0,
             }
+        )
+
+    @action(detail=True, methods=["post"], url_path="aplicar_desconto")
+    def aplicar_desconto(self, request, pk=None):
+        jogo = self.get_object()
+        serializer = DescontoSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "erro": "Percentual de desconto inválido.",
+                    "detalhes": serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        percentual = Decimal(str(serializer.validated_data["percentual"]))
+        if percentual < Decimal("1") or percentual > Decimal("90"):
+            return Response(
+                {"erro": "O percentual de desconto deve estar entre 1 e 90."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        preco_atual = Decimal(str(jogo.preco))
+        fator = (Decimal("100") - percentual) / Decimal("100")
+        novo_preco = (preco_atual * fator).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+
+        if novo_preco <= Decimal("0"):
+            return Response(
+                {"erro": "O preço final do jogo deve ser maior que zero."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        jogo.preco = novo_preco
+        jogo.save(update_fields=["preco"])
+
+        return Response(
+            {
+                "id": jogo.id,
+                "titulo": jogo.titulo,
+                "percentual_desconto": str(percentual),
+                "preco_atualizado": str(jogo.preco),
+            },
+            status=status.HTTP_200_OK,
         )
