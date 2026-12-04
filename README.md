@@ -19,13 +19,17 @@ além do gerenciamento de preços, estoque e descontos.
 
 ## Integrantes — Grupo 13
 
+
+## Integrantes — Grupo 13
+
 | Integrante | GitHub | Responsabilidade |
 |---|---|---|
-| Líder | [Csamull](https://github.com/Csamull) | Configuração, gestão, integração, testes e documentação |
-| Leandro Sousa | [leandrosousa29](https://github.com/leandrosousa29) | Modelagem e Django Admin |
-| João Batista | [joaobatistamedeiroscf](https://github.com/joaobatistamedeiroscf) | Serializers e validações |
-| Gerson | [gerson9990](https://github.com/gerson9990) | Desenvolvimento da API e regras de negócio |
-| Hanna | [hannaftz](https://github.com/hannaftz) | Testes e documentação — atribuição inicial |
+| Samuel Carvalho de Maria | [Csamull](https://github.com/Csamull) | Liderança, configuração, integração, testes e documentação |
+| Leandro Sousa Mendes | [leandrosousa29](https://github.com/leandrosousa29) | Modelagem de dados e Django Admin |
+| João Batista Medeiros Conceição Filho | [joaobatistamedeiroscf](https://github.com/joaobatistamedeiroscf) | Serializers e validações |
+| Gerson Martins Mendes | [gerson9990](https://github.com/gerson9990) | Desenvolvimento da API, CRUD, filtros e descontos |
+| Yohanna Safira Feitoza Andrade Abreu | [hannaftz](https://github.com/hannaftz) | Testes e documentação — atribuição inicial |
+
 
 ## Tecnologias utilizadas
 

@@ -22,3 +22,7 @@ db.sqlite3-journal
 # Sistema operacional
 .DS_Store
 Thumbs.db
+
+# Arquivos locais do Postman
+.postman/
+postman/
