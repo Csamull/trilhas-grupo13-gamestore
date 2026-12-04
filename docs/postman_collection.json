@@ -1,0 +1,1394 @@
+{
+  "info": {
+    "name": "GameStore API — Grupo 13",
+    "description": "Coleção de testes da GAME-05. Execute a coleção inteira, na ordem, com o servidor Django ativo. Os dois jogos de teste recebem um identificador único no título e gênero; os IDs são capturados automaticamente. A última pasta exclui apenas os registros criados nesta execução. Se interromper a execução, exclua manualmente os jogos GAME05-Teste correspondentes. Execute em banco de desenvolvimento, nunca em produção.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "jogo_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jogo_id_2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "titulo_teste",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "genero_teste",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - CRUD e preparação",
+      "item": [
+        {
+          "name": "01 - Cadastrar jogo principal",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"jogo_id\");",
+                  "pm.collectionVariables.unset(\"jogo_id_2\");",
+                  "const sufixo = Date.now() + \"-\" + Math.random().toString(36).slice(2, 8);",
+                  "pm.collectionVariables.set(\"titulo_teste\", \"GAME05-Teste-\" + sufixo);",
+                  "pm.collectionVariables.set(\"genero_teste\", \"GAME05-\" + sufixo);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201 && pm.response.json().id != null) {",
+                  "    pm.collectionVariables.set(\"jogo_id\", String(pm.response.json().id));",
+                  "} else {",
+                  "    pm.execution.setNextRequest(null);",
+                  "}",
+                  "pm.test(\"Dados cadastrados\", function () { pm.expect(pm.response.json().titulo).to.eql(pm.collectionVariables.get(\"titulo_teste\")); pm.expect(Number(pm.response.json().preco)).to.eql(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": 20,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Cadastrar segundo jogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201 && pm.response.json().id != null) {",
+                  "    pm.collectionVariables.set(\"jogo_id_2\", String(pm.response.json().id));",
+                  "} else {",
+                  "    pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}} B\",\n  \"plataforma\": \"pc\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"300.00\",\n  \"estoque\": 30,\n  \"lancamento\": \"2011-11-18\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Listar jogos de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Dois jogos de teste\", function () { pm.expect(pm.response.json().count).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}"
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Consultar jogo por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"ID correto\", function () { pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get(\"jogo_id\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Atualização completa (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Estoque atualizado\", function () { pm.expect(pm.response.json().estoque).to.eql(40); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": 40,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Atualização parcial (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Estoque atualizado\", function () { pm.expect(pm.response.json().estoque).to.eql(50); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estoque\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Validações e erros",
+      "item": [
+        {
+          "name": "Preço zero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo preco\", function () { pm.expect(pm.response.json()).to.have.property(\"preco\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"0\",\n  \"estoque\": 20,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Preço negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo preco\", function () { pm.expect(pm.response.json()).to.have.property(\"preco\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"-10\",\n  \"estoque\": 20,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lançamento anterior a 1970",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo lancamento\", function () { pm.expect(pm.response.json()).to.have.property(\"lancamento\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": 20,\n  \"lancamento\": \"1969-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Plataforma inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo plataforma\", function () { pm.expect(pm.response.json()).to.have.property(\"plataforma\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"mobile\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": 20,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estoque negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo estoque\", function () { pm.expect(pm.response.json()).to.have.property(\"estoque\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": -1,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Campos obrigatórios ausentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ID inexistente (negativo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/-1/"
+          },
+          "response": []
+        },
+        {
+          "name": "Método PUT não permitido na listagem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{titulo_teste}}\",\n  \"plataforma\": \"ps5\",\n  \"genero\": \"{{genero_teste}}\",\n  \"preco\": \"200.00\",\n  \"estoque\": 20,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Filtros e funcionalidades extras",
+      "item": [
+        {
+          "name": "Filtro por plataforma",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Somente o jogo PS5\", function () { pm.expect(pm.response.json().count).to.eql(1); pm.expect(pm.response.json().results[0].plataforma).to.eql(\"ps5\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&plataforma=ps5"
+          },
+          "response": []
+        },
+        {
+          "name": "Filtro por gênero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Dois registros do gênero\", function () { pm.expect(pm.response.json().count).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Filtros combinados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Somente o jogo PC\", function () { pm.expect(pm.response.json().count).to.eql(1); pm.expect(pm.response.json().results[0].plataforma).to.eql(\"pc\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&plataforma=pc"
+          },
+          "response": []
+        },
+        {
+          "name": "Busca por título",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Dois títulos encontrados\", function () { pm.expect(pm.response.json().count).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&search={{titulo_teste}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenação crescente por preço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Preços em ordem crescente\", function () { const p=pm.response.json().results.map(x=>Number(x.preco)); pm.expect(p).to.eql([200,300]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&ordering=preco"
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenação decrescente por preço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Preços em ordem decrescente\", function () { const p=pm.response.json().results.map(x=>Number(x.preco)); pm.expect(p).to.eql([300,200]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&ordering=-preco"
+          },
+          "response": []
+        },
+        {
+          "name": "Paginação - primeira página",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Uma entrada e próxima página\", function () { const r=pm.response.json(); pm.expect(r.count).to.eql(2); pm.expect(r.results.length).to.eql(1); pm.expect(r.next).not.to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&page_size=1&ordering=preco"
+          },
+          "response": []
+        },
+        {
+          "name": "Paginação - segunda página",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Uma entrada e página anterior\", function () { const r=pm.response.json(); pm.expect(r.results.length).to.eql(1); pm.expect(r.previous).not.to.eql(null); pm.expect(String(r.results[0].id)).to.eql(pm.collectionVariables.get(\"jogo_id_2\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}&page_size=1&page=2&ordering=preco"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Rota auxiliar",
+      "item": [
+        {
+          "name": "Resumo geral",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campos do resumo\", function () { const r=pm.response.json(); pm.expect(r).to.have.all.keys(\"total_jogos\",\"preco_medio\",\"estoque_total\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/resumo/"
+          },
+          "response": []
+        },
+        {
+          "name": "Resumo filtrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Totais dos dois jogos de teste\", function () { const r=pm.response.json(); pm.expect(r.total_jogos).to.eql(2); pm.expect(Number(r.preco_medio)).to.eql(250); pm.expect(r.estoque_total).to.eql(80); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/resumo/?genero={{genero_teste}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Resumo rejeita POST",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/resumo/",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Descontos e persistência",
+      "item": [
+        {
+          "name": "Aplicar desconto de 20%",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Novo preço 160,00\", function () { pm.expect(Number(pm.response.json().preco_atualizado)).to.eql(160); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar persistência do desconto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Preço persistido\", function () { pm.expect(Number(pm.response.json().preco)).to.eql(160); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "Desconto zero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Mensagem de erro\", function () { pm.expect(pm.response.json()).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desconto acima do limite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Mensagem de erro\", function () { pm.expect(pm.response.json()).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 91\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desconto negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Mensagem de erro\", function () { pm.expect(pm.response.json()).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desconto decimal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Mensagem de erro\", function () { pm.expect(pm.response.json()).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desconto não numérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Mensagem de erro\", function () { pm.expect(pm.response.json()).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Percentual ausente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar preço após descontos inválidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Preço não mudou\", function () { pm.expect(Number(pm.response.json().preco)).to.eql(160); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "Aplicar desconto mínimo de 1%",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Novo preço 158,40\", function () { pm.expect(Number(pm.response.json().preco_atualizado)).to.eql(158.4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aplicar desconto máximo de 90%",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Novo preço 15,84\", function () { pm.expect(Number(pm.response.json().preco_atualizado)).to.eql(15.84); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 90\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Exclusão e limpeza",
+      "item": [
+        {
+          "name": "Excluir jogo principal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Sem corpo na resposta\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar exclusão - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir segundo jogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{jogo_id_2}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar limpeza dos dados de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Nenhum jogo de teste restante\", function () { pm.expect(pm.response.json().count).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?genero={{genero_teste}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

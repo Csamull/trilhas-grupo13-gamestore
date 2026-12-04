@@ -589,11 +589,19 @@ preservando os registros do ambiente de desenvolvimento.
 
 ## Coleção de requisições
 
-A coleção de requisições do Postman será disponibilizada em:
+A coleção de requisições do Postman está disponível em:
 
-```text
-docs/postman_collection.json
-```
+[Baixar coleção Postman](docs/postman_collection.json)
+
+### Resultado da validação no Postman
+
+- 40 requisições executadas.
+- 72 verificações realizadas.
+- 72 verificações aprovadas.
+- 0 falhas.
+- 100% de aproveitamento.
+
+![Resultado dos testes no Postman](docs/resultado_testes_postman.png)
 
 Para utilizá-la:
 
