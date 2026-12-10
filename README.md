@@ -4,7 +4,8 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![DRF](https://img.shields.io/badge/Django_REST_Framework-A30000?style=for-the-badge)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
 ## Sobre o projeto
@@ -16,8 +17,6 @@ A aplicação tem como objetivo gerenciar o catálogo
 de uma loja de jogos físicos e digitais, permitindo
 o cadastro, consulta, atualização e exclusão de jogos,
 além do gerenciamento de preços, estoque e descontos.
-
-## Integrantes — Grupo 13
 
 
 ## Integrantes — Grupo 13
@@ -36,7 +35,9 @@ além do gerenciamento de preços, estoque e descontos.
 - Python
 - Django 5.2
 - Django REST Framework
-- SQLite
+- MySQL 8.0
+- Docker Compose
+- python-dotenv
 - Git e GitHub
 - Django Admin
 - Postman
@@ -76,7 +77,7 @@ flowchart TD
     E --> C
     C --> F
     H --> F
-    F --> G[(SQLite)]
+    F --> G[(MySQL 8.0)]
 ```
 
 ### Estrutura de diretórios
@@ -84,22 +85,14 @@ flowchart TD
 ```text
 trilhas-grupo13-gamestore/
 ├── config/
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   └── wsgi.py
+├── docker/
+│   └── init/
+│       └── 01-test-permissions.sql
 ├── jogos/
-│   ├── migrations/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── models.py
-│   ├── serializers.py
-│   ├── views.py
-│   ├── urls.py
-│   └── tests.py
 ├── docs/
-│   └── postman_collection.json
+├── .env.example
 ├── .gitignore
+├── docker-compose.yml
 ├── manage.py
 ├── requirements.txt
 └── README.md
@@ -128,15 +121,19 @@ A entidade principal da aplicação é o model Jogo.
 | xbox | Xbox |
 | switch | Nintendo Switch |
 
+
 ## Instalação e execução
 
 ### 1. Pré-requisitos
 
-- Python 3.10 ou superior, compatível com as dependências.
-- Git.
-- Pip.
+Antes de iniciar, é necessário ter instalado:
 
-O ambiente utilizado no desenvolvimento foi o Python 3.14.
+- Python 3.10 ou superior.
+- Git.
+- Docker Desktop com Docker Compose.
+- Pip (gerenciador de pacotes do Python).
+
+O Docker Desktop deve estar em execução antes de iniciar o banco de dados.
 
 ### 2. Clonar o repositório
 
@@ -145,45 +142,111 @@ git clone https://github.com/Csamull/trilhas-grupo13-gamestore.git
 cd trilhas-grupo13-gamestore
 ```
 
-### 3. Criar o ambiente virtual
+### 3. Configurar as variáveis de ambiente
 
-```bash
-python -m venv venv
-```
-
-### 4. Ativar o ambiente virtual
+Crie o arquivo `.env` a partir do modelo disponibilizado:
 
 Windows PowerShell:
 
 ```powershell
+Copy-Item .env.example .env
+```
+
+Linux ou macOS:
+
+```bash
+cp .env.example .env
+```
+
+Abra o arquivo `.env` e configure as variáveis necessárias.
+
+É importante que as credenciais do MySQL e do Django sejam compatíveis:
+
+| Variável | Descrição |
+|---|---|
+| MYSQL_ROOT_PASSWORD | Senha do usuário root do MySQL |
+| MYSQL_DATABASE | Nome do banco de dados |
+| MYSQL_USER | Usuário do banco |
+| MYSQL_PASSWORD | Senha do usuário do banco |
+| MYSQL_PORT | Porta local do MySQL |
+| DB_NAME | Nome do banco utilizado pelo Django |
+| DB_USER | Usuário utilizado pelo Django |
+| DB_PASSWORD | Senha utilizada pelo Django |
+| DB_HOST | Endereço do banco de dados |
+| DB_PORT | Porta utilizada pelo Django |
+| DJANGO_SECRET_KEY | Chave secreta do Django |
+| DJANGO_DEBUG | Ativa ou desativa o modo de depuração |
+
+**Importante:** `MYSQL_DATABASE` e `DB_NAME`, `MYSQL_USER` e `DB_USER`, assim como as respectivas senhas, devem corresponder. O `DB_HOST` deve permanecer como `127.0.0.1` quando o Django estiver sendo executado fora do Docker. `DB_PORT` deve corresponder à porta definida em `MYSQL_PORT`.
+
+### 4. Inicializar o MySQL com Docker Compose
+
+Com o Docker Desktop em execução, inicialize o banco de dados:
+
+```bash
+docker compose up -d
+```
+
+Verifique o estado do container:
+
+```bash
+docker compose ps
+```
+
+Aguarde até que o serviço MySQL apresente o estado `healthy`, indicando que o banco está disponível.
+
+Caso necessário, consulte os registros de inicialização:
+
+```bash
+docker compose logs -f db
+```
+
+### 5. Criar o ambiente virtual
+
+Windows PowerShell:
+
+```powershell
+python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
 Linux ou macOS:
 
 ```bash
+python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 5. Instalar as dependências
+### 6. Instalar as dependências
+
+Atualize o gerenciador de pacotes e instale as dependências do projeto:
 
 ```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 6. Aplicar as migrations
+### 7. Aplicar as migrations
+
+Com o MySQL em execução, aplique as migrations do Django:
 
 ```bash
 python manage.py migrate
 ```
 
-### 7. Verificar as configurações
+### 8. Verificar a configuração
+
+Execute a verificação do Django:
 
 ```bash
 python manage.py check
 ```
 
-### 8. Executar o servidor
+Se nenhuma inconsistência for identificada, o ambiente estará configurado corretamente.
+
+### 9. Executar o servidor
+
+Inicie a aplicação:
 
 ```bash
 python manage.py runserver
@@ -192,6 +255,16 @@ python manage.py runserver
 A API estará disponível em:
 
 http://127.0.0.1:8000/api/jogos/
+
+### 10. Encerrar o ambiente
+
+Para interromper os containers do Docker:
+
+```bash
+docker compose down
+```
+
+Os dados do MySQL permanecem armazenados no volume persistente, mesmo após a interrupção dos containers.
 
 ## Painel administrativo
 
