@@ -2,7 +2,7 @@ from datetime import date
 
 from rest_framework import serializers
 
-from .models import Jogo, Plataforma
+from .models import Cliente, Jogo, Plataforma
 
 
 class PlataformaSerializer(serializers.ModelSerializer):
@@ -45,6 +45,20 @@ class JogoSerializer(serializers.ModelSerializer):
                 "A data de lançamento não pode ser anterior a 01/01/1970."
             )
         return value
+
+class ClienteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cliente
+        fields = ["id", "nome", "email", "cpf", "telefone"]
+        read_only_fields = ["id"]
+
+    def validate_cpf(self, value):
+        if len(value) != 11 or not value.isdigit():
+            raise serializers.ValidationError(
+                "O CPF deve conter exatamente 11 números, sem pontuação."
+            )
+        return value
+
 
 class DescontoSerializer(serializers.Serializer):
     percentual = serializers.IntegerField(
