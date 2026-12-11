@@ -1,5 +1,6 @@
 
 from decimal import Decimal, ROUND_HALF_UP
+
 from django.db.models import Avg, Sum
 from rest_framework import status
 from rest_framework.decorators import action, api_view
@@ -21,16 +22,20 @@ class JogoPagination(PageNumberPagination):
 
 # Filtros por plataforma e genero
 def filtrar_jogos(request):
-    queryset = Jogo.objects.all()
+    queryset = Jogo.objects.select_related("plataforma").all()
 
     plataforma = request.query_params.get("plataforma")
     genero = request.query_params.get("genero")
 
     if plataforma:
-        queryset = queryset.filter(plataforma__iexact=plataforma)
+        queryset = queryset.filter(
+            plataforma__nome__iexact=plataforma
+        )
 
     if genero:
-        queryset = queryset.filter(genero__iexact=genero)
+        queryset = queryset.filter(
+            genero__iexact=genero
+        )
 
     return queryset
 
@@ -57,7 +62,7 @@ def resumo_jogos(request):
 
 # CRUD principal
 class JogoViewSet(ModelViewSet):
-    queryset = Jogo.objects.all()
+    queryset = Jogo.objects.select_related("plataforma").all()
     serializer_class = JogoSerializer
     pagination_class = JogoPagination
 
@@ -89,7 +94,9 @@ class JogoViewSet(ModelViewSet):
         if percentual < Decimal("1") or percentual > Decimal("90"):
             return Response(
                 {
-                    "erro": "O percentual de desconto deve estar entre 1 e 90."
+                    "erro": (
+                        "O percentual de desconto deve estar entre 1 e 90."
+                    )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )

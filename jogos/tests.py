@@ -6,7 +6,7 @@ from django.urls import resolve
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Jogo
+from .models import Jogo, Plataforma
 
 
 class JogoAPITestCase(APITestCase):
@@ -14,18 +14,35 @@ class JogoAPITestCase(APITestCase):
     def setUp(self):
         self.url = "/api/jogos/"
 
+        # Criacao das plataformas
+        self.plataforma_ps5 = Plataforma.objects.create(
+            nome="PS5",
+            fabricante="Sony",
+            tipo=Plataforma.Tipo.CONSOLE,
+            ano_lancamento=2020,
+        )
+
+        self.plataforma_pc = Plataforma.objects.create(
+            nome="PC",
+            fabricante="Diversos",
+            tipo=Plataforma.Tipo.PC,
+            ano_lancamento=1981,
+        )
+
+        # Dados para cadastro de jogo
         self.dados = {
             "titulo": "God of War",
-            "plataforma": "ps5",
+            "plataforma": self.plataforma_ps5.pk,
             "genero": "acao",
             "preco": "200.00",
             "estoque": 20,
             "lancamento": "2022-11-09",
         }
 
+        # Criacao dos jogos
         self.jogo = Jogo.objects.create(
             titulo="God of War",
-            plataforma="ps5",
+            plataforma=self.plataforma_ps5,
             genero="acao",
             preco=Decimal("200.00"),
             estoque=20,
@@ -34,7 +51,7 @@ class JogoAPITestCase(APITestCase):
 
         self.outro_jogo = Jogo.objects.create(
             titulo="Minecraft",
-            plataforma="pc",
+            plataforma=self.plataforma_pc,
             genero="aventura",
             preco=Decimal("100.00"),
             estoque=30,
@@ -172,12 +189,15 @@ class JogoAPITestCase(APITestCase):
 
     def test_filtro_plataforma(self):
         resposta = self.client.get(
-            self.url, {"plataforma": "ps5"}
+            self.url,
+            {"plataforma": "PS5"},
         )
+
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.assertEqual(resposta.data["count"], 1)
         self.assertEqual(
-            resposta.data["results"][0]["plataforma"], "ps5"
+            resposta.data["results"][0]["plataforma"],
+            self.plataforma_ps5.pk,
         )
 
     def test_filtro_genero(self):
@@ -193,7 +213,7 @@ class JogoAPITestCase(APITestCase):
     def test_filtros_combinados(self):
         resposta = self.client.get(
             self.url,
-            {"plataforma": "ps5", "genero": "acao"},
+            {"plataforma": "PS5", "genero": "acao"},
         )
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.assertEqual(resposta.data["count"], 1)
@@ -272,7 +292,9 @@ class JogoAPITestCase(APITestCase):
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.assertEqual(resposta.data["total_jogos"], 2)
         self.assertEqual(resposta.data["estoque_total"], 50)
-        self.assertEqual(resposta.data["preco_medio"], Decimal("150.00"))
+        self.assertEqual(
+            resposta.data["preco_medio"], Decimal("150.00")
+        )
 
     def test_resumo_independente(self):
         rota = resolve(self.url + "resumo/")
