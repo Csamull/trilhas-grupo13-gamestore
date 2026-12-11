@@ -19,6 +19,14 @@ class PlataformaSerializer(serializers.ModelSerializer):
 
 
 class JogoSerializer(serializers.ModelSerializer):
+    plataforma = serializers.PrimaryKeyRelatedField(
+        queryset=Plataforma.objects.all(),
+        error_messages={
+            "does_not_exist": "A plataforma informada não existe.",
+            "incorrect_type": "Informe o ID numérico de uma plataforma.",
+        },
+    )
+
     class Meta:
         model = Jogo
         fields = [
@@ -61,6 +69,24 @@ class ClienteSerializer(serializers.ModelSerializer):
 
 
 class PedidoSerializer(serializers.ModelSerializer):
+    cliente = serializers.PrimaryKeyRelatedField(
+        queryset=Cliente.objects.all(),
+        error_messages={
+            "does_not_exist": "O cliente informado não existe.",
+            "incorrect_type": "Informe o ID numérico de um cliente.",
+        },
+    )
+    jogos = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Jogo.objects.all(),
+        allow_empty=False,
+        error_messages={
+            "does_not_exist": "Um dos jogos informados não existe.",
+            "incorrect_type": "Informe IDs numéricos para os jogos.",
+            "empty": "O pedido deve conter pelo menos um jogo.",
+        },
+    )
+
     class Meta:
         model = Pedido
         fields = [
