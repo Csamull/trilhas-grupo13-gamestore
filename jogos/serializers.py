@@ -2,7 +2,7 @@ from datetime import date
 
 from rest_framework import serializers
 
-from .models import Cliente, Jogo, Plataforma
+from .models import Cliente, Jogo, Pedido, Plataforma
 
 
 class PlataformaSerializer(serializers.ModelSerializer):
@@ -60,13 +60,35 @@ class ClienteSerializer(serializers.ModelSerializer):
         return value
 
 
+class PedidoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pedido
+        fields = [
+            "id",
+            "data_pedido",
+            "status",
+            "forma_pagamento",
+            "valor_total",
+            "cliente",
+            "jogos",
+        ]
+        read_only_fields = ["id", "data_pedido"]
+
+    def validate_valor_total(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "O valor total do pedido deve ser maior que zero."
+            )
+        return value
+
+
 class DescontoSerializer(serializers.Serializer):
     percentual = serializers.IntegerField(
         min_value=1,
         max_value=90,
         error_messages={
-    'min_value': 'O desconto deve ser de pelo menos 1%%.',
-    'max_value': 'O desconto não pode ultrapassar 90%%.',
-    'invalid': 'Informe um percentual válido.'
-}
+            "min_value": "O desconto deve ser de pelo menos 1%.",
+            "max_value": "O desconto não pode ultrapassar 90%.",
+            "invalid": "Informe um percentual inteiro válido.",
+        },
     )
