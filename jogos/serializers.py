@@ -1,24 +1,36 @@
 from datetime import date
+
 from rest_framework import serializers
-from .models import Jogo
+
+from .models import Jogo, Plataforma
+
+
+class PlataformaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Plataforma
+        fields = [
+            "id",
+            "nome",
+            "fabricante",
+            "tipo",
+            "ano_lancamento",
+        ]
+        read_only_fields = ["id"]
 
 
 class JogoSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Jogo
-
         fields = [
-            'id',
-            'titulo',
-            'plataforma',
-            'genero',
-            'preco',
-            'estoque',
-            'lancamento',
+            "id",
+            "titulo",
+            "plataforma",
+            "genero",
+            "preco",
+            "estoque",
+            "lancamento",
         ]
-
-        read_only_fields = ['id']
+        read_only_fields = ["id"]
 
     def validate_preco(self, value):
         if value <= 0:
