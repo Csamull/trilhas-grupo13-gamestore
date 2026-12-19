@@ -1,0 +1,1794 @@
+{
+  "info": {
+    "name": "GameStore API - Grupo 13 - Entrega 2",
+    "description": "Execute todas as pastas em ordem, com uma iteracao, somente em ambiente local de desenvolvimento. A primeira requisicao gera identificadores unicos; os DELETEs usam os IDs retornados pelos POSTs. Dados de teste ficticios. A colecao anterior permanece separada. Se uma etapa falhar, verifique o erro antes de limpar dados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "e2_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "e2_cpf",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "e2_plataforma_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "e2_cliente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "e2_jogo_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "e2_pedido_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Plataformas",
+      "item": [
+        {
+          "name": "Cadastrar plataforma",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"E2-{{e2_token}}\",\n  \"fabricante\": \"Fabricante Teste\",\n  \"tipo\": \"console\",\n  \"ano_lancamento\": 2020\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = Date.now().toString() + Math.floor(Math.random() * 1000).toString().padStart(3, \"0\");",
+                  "pm.collectionVariables.set(\"e2_token\", token);",
+                  "pm.collectionVariables.set(\"e2_cpf\", token.slice(-11));",
+                  "[\"e2_plataforma_id\",\"e2_cliente_id\",\"e2_jogo_id\",\"e2_pedido_id\"].forEach(k => pm.collectionVariables.set(k, \"\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const dados = pm.response.json();",
+                  "    pm.test(\"ID criado e valido\", function () { pm.expect(dados.id).to.be.a(\"number\"); pm.expect(dados.id).to.be.above(0); });",
+                  "    if (Number.isInteger(dados.id) && dados.id > 0) pm.collectionVariables.set(\"e2_plataforma_id\", String(dados.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar plataforma",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/{{e2_plataforma_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo id correto\", function () { pm.expect(pm.response.json()[\"id\"]).to.eql(Number(pm.collectionVariables.get(\"e2_plataforma_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar e filtrar plataforma",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/?tipo=console&search=E2-{{e2_token}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar plataforma (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/{{e2_plataforma_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"E2-{{e2_token}}\",\n  \"fabricante\": \"Fabricante Teste\",\n  \"tipo\": \"console\",\n  \"ano_lancamento\": 2020\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar fabricante (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/{{e2_plataforma_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fabricante\": \"Fabricante Atualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo fabricante correto\", function () { pm.expect(pm.response.json()[\"fabricante\"]).to.eql(\"Fabricante Atualizado\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar plataforma com nome duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"E2-{{e2_token}}\",\n  \"fabricante\": \"Fabricante Teste\",\n  \"tipo\": \"console\",\n  \"ano_lancamento\": 2020\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Clientes",
+      "item": [
+        {
+          "name": "Cadastrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente Teste E2\",\n  \"email\": \"e2-{{e2_token}}@example.com\",\n  \"cpf\": \"{{e2_cpf}}\",\n  \"telefone\": \"98999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const dados = pm.response.json();",
+                  "    pm.test(\"ID criado e valido\", function () { pm.expect(dados.id).to.be.a(\"number\"); pm.expect(dados.id).to.be.above(0); });",
+                  "    if (Number.isInteger(dados.id) && dados.id > 0) pm.collectionVariables.set(\"e2_cliente_id\", String(dados.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/{{e2_cliente_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo id correto\", function () { pm.expect(pm.response.json()[\"id\"]).to.eql(Number(pm.collectionVariables.get(\"e2_cliente_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar cliente pelo CPF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/?cpf={{e2_cpf}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar cliente pelo email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/?email=e2-{{e2_token}}%40example.com"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar cliente (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/{{e2_cliente_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente Teste E2\",\n  \"email\": \"e2-{{e2_token}}@example.com\",\n  \"cpf\": \"{{e2_cpf}}\",\n  \"telefone\": \"98999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar telefone (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/{{e2_cliente_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefone\": \"98988888888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo telefone correto\", function () { pm.expect(pm.response.json()[\"telefone\"]).to.eql(\"98988888888\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar CPF invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente Teste E2\",\n  \"email\": \"invalido-{{e2_token}}@example.com\",\n  \"cpf\": \"123\",\n  \"telefone\": \"98999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar cliente duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente Teste E2\",\n  \"email\": \"e2-{{e2_token}}@example.com\",\n  \"cpf\": \"{{e2_cpf}}\",\n  \"telefone\": \"98999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Jogos e regras de negocio",
+      "item": [
+        {
+          "name": "Cadastrar jogo com FK valida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Jogo E2-{{e2_token}}\",\n  \"plataforma\": \"{{e2_plataforma_id}}\",\n  \"genero\": \"acao\",\n  \"preco\": \"200.00\",\n  \"estoque\": 10,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const dados = pm.response.json();",
+                  "    pm.test(\"ID criado e valido\", function () { pm.expect(dados.id).to.be.a(\"number\"); pm.expect(dados.id).to.be.above(0); });",
+                  "    if (Number.isInteger(dados.id) && dados.id > 0) pm.collectionVariables.set(\"e2_jogo_id\", String(dados.id));",
+                  "}",
+                  "pm.test(\"Campo plataforma correto\", function () { pm.expect(pm.response.json()[\"plataforma\"]).to.eql(Number(pm.collectionVariables.get(\"e2_plataforma_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar jogo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo id correto\", function () { pm.expect(pm.response.json()[\"id\"]).to.eql(Number(pm.collectionVariables.get(\"e2_jogo_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar jogo pela plataforma ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?plataforma_id={{e2_plataforma_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar jogo por nome de plataforma e genero",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?plataforma=E2-{{e2_token}}&genero=acao"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buscar jogo por titulo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?search=E2-{{e2_token}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar jogo (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Jogo E2-{{e2_token}}\",\n  \"plataforma\": \"{{e2_plataforma_id}}\",\n  \"genero\": \"acao\",\n  \"preco\": \"200.00\",\n  \"estoque\": 10,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar estoque (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estoque\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo estoque correto\", function () { pm.expect(pm.response.json()[\"estoque\"]).to.eql(15); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar FK de plataforma inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Jogo E2-{{e2_token}}\",\n  \"plataforma\": 2147483647,\n  \"genero\": \"acao\",\n  \"preco\": \"200.00\",\n  \"estoque\": 10,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar preco zero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Jogo E2-{{e2_token}}\",\n  \"plataforma\": \"{{e2_plataforma_id}}\",\n  \"genero\": \"acao\",\n  \"preco\": \"0.00\",\n  \"estoque\": 10,\n  \"lancamento\": \"2022-11-09\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Aplicar desconto de 20 por cento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Preco atualizado para 160\", function () { pm.expect(Number(pm.response.json().preco_atualizado)).to.eql(160); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar desconto de 91 por cento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/aplicar_desconto/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"percentual\": 91\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar resumo filtrado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/resumo/?plataforma_id={{e2_plataforma_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo total_jogos correto\", function () { pm.expect(pm.response.json()[\"total_jogos\"]).to.eql(1); });",
+                  "pm.test(\"Campo estoque_total correto\", function () { pm.expect(pm.response.json()[\"estoque_total\"]).to.eql(15); });",
+                  "pm.test(\"Preco medio correto\", function () { pm.expect(Number(pm.response.json().preco_medio)).to.eql(160); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar ID de filtro invalido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/?plataforma_id=abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar jogo inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/2147483647/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar metodo nao permitido no resumo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/resumo/",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Pedidos e relacionamentos",
+      "item": [
+        {
+          "name": "Cadastrar pedido com cliente e jogo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"{{e2_cliente_id}}\",\n  \"jogos\": [\n    \"{{e2_jogo_id}}\"\n  ],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"160.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const dados = pm.response.json();",
+                  "    pm.test(\"ID criado e valido\", function () { pm.expect(dados.id).to.be.a(\"number\"); pm.expect(dados.id).to.be.above(0); });",
+                  "    if (Number.isInteger(dados.id) && dados.id > 0) pm.collectionVariables.set(\"e2_pedido_id\", String(dados.id));",
+                  "}",
+                  "pm.test(\"Campo cliente correto\", function () { pm.expect(pm.response.json()[\"cliente\"]).to.eql(Number(pm.collectionVariables.get(\"e2_cliente_id\"))); });",
+                  "pm.test(\"Jogo vinculado\", function () { pm.expect(pm.response.json().jogos).to.include(Number(pm.collectionVariables.get('e2_jogo_id'))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{e2_pedido_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo id correto\", function () { pm.expect(pm.response.json()[\"id\"]).to.eql(Number(pm.collectionVariables.get(\"e2_pedido_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar pedidos por cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/?cliente={{e2_cliente_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar pedidos por jogo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/?jogo={{e2_jogo_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtrar pedidos por status e pagamento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/?cliente={{e2_cliente_id}}&status=aberto&forma_pagamento=pix"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Quantidade de resultados\", function () { pm.expect(pm.response.json().count).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar pedido (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{e2_pedido_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"{{e2_cliente_id}}\",\n  \"jogos\": [\n    \"{{e2_jogo_id}}\"\n  ],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"160.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Atualizar status (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{e2_pedido_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pago\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo status correto\", function () { pm.expect(pm.response.json()[\"status\"]).to.eql(\"pago\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar cliente inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": 2147483647,\n  \"jogos\": [\n    \"{{e2_jogo_id}}\"\n  ],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"160.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar jogo inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"{{e2_cliente_id}}\",\n  \"jogos\": [\n    2147483647\n  ],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"160.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar pedido sem jogos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"{{e2_cliente_id}}\",\n  \"jogos\": [],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"160.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar valor total zero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"{{e2_cliente_id}}\",\n  \"jogos\": [\n    \"{{e2_jogo_id}}\"\n  ],\n  \"status\": \"aberto\",\n  \"forma_pagamento\": \"pix\",\n  \"valor_total\": \"0.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rejeitar filtro cliente invalido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/?cliente=abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Integridade e limpeza",
+      "item": [
+        {
+          "name": "Bloquear exclusao de plataforma vinculada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/{{e2_plataforma_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_plataforma_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_plataforma_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Bloquear exclusao de cliente vinculado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/{{e2_cliente_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_cliente_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_cliente_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Bloquear exclusao de jogo vinculado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_jogo_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_jogo_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir pedido de teste",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{e2_pedido_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_pedido_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_pedido_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir jogo de teste",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_jogo_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_jogo_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir cliente de teste",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/clientes/{{e2_cliente_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_cliente_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_cliente_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir plataforma de teste",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plataformas/{{e2_plataforma_id}}/"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"e2_plataforma_id\");",
+                  "if (!/^\\d+$/.test(id || \"\") || Number(id) < 1) {",
+                  "    console.error(\"ID de teste ausente: requisicao cancelada.\");",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set(\"e2_plataforma_id\", id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Confirmar exclusao do pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{e2_pedido_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Confirmar exclusao do jogo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/jogos/{{e2_jogo_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

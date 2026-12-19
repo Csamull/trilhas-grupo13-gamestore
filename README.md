@@ -1,4 +1,3 @@
-
 # GameStore API — Grupo 13
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -10,14 +9,9 @@
 
 ## Sobre o projeto
 
-A GameStore API é uma API REST desenvolvida para o
-Projeto Final de Back-End do Programa Trilhas.
+A GameStore API é uma API REST desenvolvida para o Projeto Final de Back-End do Programa Trilhas, pelo Grupo 13. A aplicação gerencia o catálogo de uma loja de jogos, seus clientes, plataformas e pedidos.
 
-A aplicação tem como objetivo gerenciar o catálogo
-de uma loja de jogos físicos e digitais, permitindo
-o cadastro, consulta, atualização e exclusão de jogos,
-além do gerenciamento de preços, estoque e descontos.
-
+A Entrega 1 implementou o gerenciamento de jogos, filtros, estoque, descontos e resumo do catálogo. A Entrega 2 ampliou a modelagem relacional em MySQL, com três novas entidades, endpoints, validações, integridade referencial e testes de integração.
 
 ## Integrantes — Grupo 13
 
@@ -30,57 +24,48 @@ além do gerenciamento de preços, estoque e descontos.
 | Yohanna Safira Feitoza Andrade Abreu | [hannaftz](https://github.com/hannaftz) | Testes e documentação — atribuição inicial |
 
 
+Na segunda entrega, a implementação de ViewSets e relacionamentos inicialmente atribuída a Gerson foi assumida pelo líder do grupo em razão da indisponibilidade do integrante. As responsabilidades indicadas na tabela representam a organização das demandas; o histórico de commits e Pull Requests registra as contribuições efetivas.
+
 ## Tecnologias utilizadas
 
-- Python
-- Django 5.2
-- Django REST Framework
-- MySQL 8.0
-- Docker Compose
+- Python 3.10 ou superior
+- Django 5.2 e Django REST Framework
+- MySQL 8.0 e Docker Compose
 - python-dotenv
 - Git e GitHub
 - Django Admin
-- Postman
-- APITestCase
+- Postman e APITestCase
+- DBeaver
 
 ## Funcionalidades
 
-- CRUD completo de jogos.
-- Cadastro de jogos para diferentes plataformas.
-- Controle de estoque.
-- Validação de preços e datas de lançamento.
-- Filtros por plataforma e gênero.
-- Aplicação de descontos entre 1% e 90%.
-- Resumo do catálogo.
-- Busca por título.
-- Ordenação dos resultados.
-- Paginação.
-- Painel administrativo.
-- Testes automatizados.
+- CRUD completo de jogos, plataformas, clientes e pedidos.
+- Cadastro de jogos vinculados a plataformas por chave estrangeira.
+- Pedidos vinculados a clientes e a um ou mais jogos.
+- Controle do estoque cadastrado e dos preços dos jogos.
+- Aplicação de descontos percentuais entre 1% e 90%.
+- Resumo do catálogo, filtros por campos e relacionamentos, busca, ordenação e paginação.
+- Validação de dados e proteção de registros relacionados.
+- Painel administrativo e testes automatizados.
 
-## Arquitetura do projeto
-
-A aplicação utiliza a arquitetura do Django em conjunto
-com os recursos disponibilizados pelo Django REST Framework.
-
-O fluxo de processamento das requisições ocorre da seguinte
-forma:
+## Arquitetura
 
 ```mermaid
 flowchart TD
-    A[Cliente HTTP / Postman] --> B[URLs e Router]
-    B --> C[JogoViewSet]
-    B --> H[Rota auxiliar de resumo]
-    C --> D[JogoSerializer]
-    C --> E[DescontoSerializer]
-    D --> F[Model Jogo]
-    E --> C
-    C --> F
-    H --> F
-    F --> G[(MySQL 8.0)]
+    A[Cliente HTTP / Postman] --> B[URLs e DefaultRouter]
+    B --> C[ViewSets]
+    B --> R[Rota auxiliar de resumo]
+    C --> D[Serializers]
+    D --> M[Models Django]
+    C --> M
+    R --> M
+    M --> DB[(MySQL 8.0)]
+    ADMIN[Django Admin] --> M
 ```
 
-### Estrutura de diretórios
+O MySQL é executado em um container Docker com volume persistente. O Django utiliza seu ORM para acessar o banco e os serializers do DRF para validar os dados recebidos pela API.
+
+### Estrutura do projeto
 
 ```text
 trilhas-grupo13-gamestore/
@@ -89,6 +74,14 @@ trilhas-grupo13-gamestore/
 │   └── init/
 │       └── 01-test-permissions.sql
 ├── jogos/
+│   ├── migrations/
+│   ├── admin.py
+│   ├── models.py
+│   ├── serializers.py
+│   ├── views.py
+│   ├── urls.py
+│   ├── tests.py
+│   └── test_entidades.py
 ├── docs/
 ├── .env.example
 ├── .gitignore
@@ -100,27 +93,79 @@ trilhas-grupo13-gamestore/
 
 ## Modelagem de dados
 
-A entidade principal da aplicação é o model Jogo.
+A aplicação possui quatro entidades e uma tabela intermediária gerada pelo Django.
 
-| Campo | Tipo | Descrição |
+```mermaid
+erDiagram
+    PLATAFORMA ||--o{ JOGO : possui
+    CLIENTE ||--o{ PEDIDO : realiza
+    JOGO ||--o{ PEDIDO_JOGOS : participa
+    PEDIDO ||--o{ PEDIDO_JOGOS : contem
+    PLATAFORMA {
+        bigint id PK
+        string nome UK
+        string fabricante
+        string tipo
+        int ano_lancamento
+    }
+    JOGO {
+        bigint id PK
+        string titulo
+        bigint plataforma_id FK
+        string genero
+        decimal preco
+        int estoque
+        date lancamento
+    }
+    CLIENTE {
+        bigint id PK
+        string nome
+        string email UK
+        string cpf UK
+        string telefone
+    }
+    PEDIDO {
+        bigint id PK
+        datetime data_pedido
+        string status
+        string forma_pagamento
+        decimal valor_total
+        bigint cliente_id FK
+    }
+    PEDIDO_JOGOS {
+        bigint id PK
+        bigint pedido_id FK
+        bigint jogo_id FK
+    }
+```
+
+### Campos e regras
+
+| Entidade | Campos próprios | Relacionamentos |
 |---|---|---|
-| id | BigAutoField | Identificador único |
-| titulo | CharField | Título do jogo |
-| plataforma | CharField | Plataforma do jogo |
-| genero | CharField | Gênero do jogo |
-| preco | DecimalField | Preço de venda |
-| estoque | PositiveIntegerField | Quantidade disponível |
-| lancamento | DateField | Data de lançamento |
+| Plataforma | nome, fabricante, tipo, ano_lancamento | Possui vários jogos |
+| Jogo | titulo, genero, preco, estoque, lancamento | FK para Plataforma |
+| Cliente | nome, email, cpf, telefone | Possui vários pedidos |
+| Pedido | data_pedido, status, forma_pagamento, valor_total | FK para Cliente; N:N com Jogo |
 
-### Plataformas disponíveis
+- `Plataforma.tipo`: `console`, `pc`, `portatil`.
+- `Pedido.status`: `aberto`, `pago`, `enviado`, `cancelado`.
+- `Pedido.forma_pagamento`: `cartao`, `pix`, `boleto`.
+- Valores monetários utilizam `DecimalField(10, 2)`.
+- A data do pedido é preenchida automaticamente.
+- O valor total do pedido é informado na requisição e deve ser positivo; esta versão não calcula automaticamente o total nem baixa o estoque.
 
-| Valor | Plataforma |
+### Tabelas MySQL
+
+| Tabela | Chaves estrangeiras |
 |---|---|
-| pc | PC |
-| ps5 | PlayStation 5 |
-| xbox | Xbox |
-| switch | Nintendo Switch |
+| jogos_plataforma | — |
+| jogos_jogo | plataforma_id → jogos_plataforma.id |
+| jogos_cliente | — |
+| jogos_pedido | cliente_id → jogos_cliente.id |
+| jogos_pedido_jogos | pedido_id → jogos_pedido.id; jogo_id → jogos_jogo.id |
 
+Diagrama de modelagem: [PNG](docs/diagrama_er_gamestore.png) · [PDF](docs/diagrama_er_gamestore.pdf).
 
 ## Instalação e execução
 
@@ -268,238 +313,109 @@ Os dados do MySQL permanecem armazenados no volume persistente, mesmo após a in
 
 ## Painel administrativo
 
-Para utilizar o Django Admin, crie um superusuário:
+Crie um superusuário:
 
 ```bash
 python manage.py createsuperuser
+python manage.py runserver
 ```
 
-Informe o usuário, e-mail e senha solicitados.
-
-Inicie o servidor e acesse:
-
-http://127.0.0.1:8000/admin/
-
-O painel permite cadastrar, consultar, editar e excluir jogos,
-além de pesquisar registros e aplicar filtros por plataforma
-e gênero.
+Acesse http://127.0.0.1:8000/admin/ para gerenciar plataformas, jogos, clientes e pedidos.
 
 ## Endpoints da API
 
-URL base:
+URL base: `http://127.0.0.1:8000/api/`.
 
-```text
-http://127.0.0.1:8000/api/
-```
+As quatro entidades disponibilizam os seguintes endpoints:
 
-| Método | Endpoint | Descrição | Status |
-|---|---|---|---|
-| GET | /api/jogos/ | Listar jogos | 200 |
-| POST | /api/jogos/ | Cadastrar jogo | 201 |
-| GET | /api/jogos/{id}/ | Consultar jogo | 200 |
-| PUT | /api/jogos/{id}/ | Atualizar completamente | 200 |
-| PATCH | /api/jogos/{id}/ | Atualizar parcialmente | 200 |
-| DELETE | /api/jogos/{id}/ | Excluir jogo | 204 |
-| GET | /api/jogos/resumo/ | Resumo do catálogo | 200 |
-| POST | /api/jogos/{id}/aplicar_desconto/ | Aplicar desconto | 200 |
+| Recurso | Coleção | Detalhe |
+|---|---|---|
+| Jogos | /api/jogos/ | /api/jogos/{id}/ |
+| Plataformas | /api/plataformas/ | /api/plataformas/{id}/ |
+| Clientes | /api/clientes/ | /api/clientes/{id}/ |
+| Pedidos | /api/pedidos/ | /api/pedidos/{id}/ |
 
-## Exemplos de utilização
+| Método | Operação | Status de sucesso |
+|---|---|---|
+| GET | Listar ou consultar por ID | 200 |
+| POST | Criar registro na coleção | 201 |
+| PUT | Atualizar registro integralmente | 200 |
+| PATCH | Atualizar parcialmente | 200 |
+| DELETE | Excluir registro por ID | 204 |
 
-Os IDs e valores apresentados são exemplos.
+### Rotas adicionais
 
-### POST — Cadastrar um jogo
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | /api/jogos/resumo/ | Total de jogos, estoque total e preço médio |
+| POST | /api/jogos/{id}/aplicar_desconto/ | Aplicação de desconto percentual |
 
-Endpoint:
+A rota de resumo foi implementada separadamente com `@api_view`.
 
-```http
-POST /api/jogos/
-```
+## Exemplos de uso
 
-Corpo da requisição:
+Os exemplos consideram registros fictícios. Substitua os IDs pelos retornados nos cadastros realizados no seu banco.
+
+### 1. Cadastrar plataforma
+
+`POST /api/plataformas/`
 
 ```json
 {
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
+    "nome": "PS5",
+    "fabricante": "Sony",
+    "tipo": "console",
+    "ano_lancamento": 2020
+}
+```
+
+### 2. Cadastrar jogo
+
+`POST /api/jogos/`
+
+```json
+{
+    "titulo": "Jogo de exemplo",
+    "plataforma": 1,
     "genero": "acao",
-    "preco": "299.90",
+    "preco": "200.00",
     "estoque": 15,
     "lancamento": "2022-11-09"
 }
 ```
 
-Resposta — HTTP 201 Created:
+O campo `plataforma` recebe o ID de uma plataforma existente, em vez das opções textuais utilizadas na primeira entrega.
+
+### 3. Cadastrar cliente
+
+`POST /api/clientes/`
 
 ```json
 {
-    "id": 1,
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
-    "genero": "acao",
-    "preco": "299.90",
-    "estoque": 15,
-    "lancamento": "2022-11-09"
+    "nome": "Cliente de teste",
+    "email": "cliente@example.com",
+    "cpf": "12345678901",
+    "telefone": "98999999999"
 }
 ```
 
-### GET — Listar jogos
+### 4. Cadastrar pedido
 
-```http
-GET /api/jogos/
-```
-
-Resposta — HTTP 200 OK:
+`POST /api/pedidos/`
 
 ```json
 {
-    "count": 1,
-    "next": null,
-    "previous": null,
-    "results": [
-        {
-            "id": 1,
-            "titulo": "God of War Ragnarok",
-            "plataforma": "ps5",
-            "genero": "acao",
-            "preco": "299.90",
-            "estoque": 15,
-            "lancamento": "2022-11-09"
-        }
-    ]
+    "cliente": 1,
+    "jogos": [1],
+    "status": "aberto",
+    "forma_pagamento": "pix",
+    "valor_total": "200.00"
 }
 ```
 
-### GET — Consultar um jogo
+### 5. Aplicar desconto
 
-```http
-GET /api/jogos/1/
-```
-
-Resposta — HTTP 200 OK:
-
-```json
-{
-    "id": 1,
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
-    "genero": "acao",
-    "preco": "299.90",
-    "estoque": 15,
-    "lancamento": "2022-11-09"
-}
-```
-
-### PUT — Atualização completa
-
-```http
-PUT /api/jogos/1/
-```
-
-Corpo:
-
-```json
-{
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
-    "genero": "acao",
-    "preco": "249.90",
-    "estoque": 20,
-    "lancamento": "2022-11-09"
-}
-```
-
-Resposta — HTTP 200 OK:
-
-```json
-{
-    "id": 1,
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
-    "genero": "acao",
-    "preco": "249.90",
-    "estoque": 20,
-    "lancamento": "2022-11-09"
-}
-```
-
-### PATCH — Atualização parcial
-
-```http
-PATCH /api/jogos/1/
-```
-
-Corpo:
-
-```json
-{
-    "estoque": 30
-}
-```
-
-Resposta — HTTP 200 OK:
-
-```json
-{
-    "id": 1,
-    "titulo": "God of War Ragnarok",
-    "plataforma": "ps5",
-    "genero": "acao",
-    "preco": "249.90",
-    "estoque": 30,
-    "lancamento": "2022-11-09"
-}
-```
-
-### DELETE — Excluir jogo
-
-```http
-DELETE /api/jogos/1/
-```
-
-Resposta:
-
-```text
-204 No Content
-```
-
-A operação não retorna conteúdo no corpo da resposta.
-
-## Filtros
-
-### Filtrar por plataforma
-
-```http
-GET /api/jogos/?plataforma=ps5
-```
-
-### Filtrar por gênero
-
-```http
-GET /api/jogos/?genero=acao
-```
-
-### Combinar filtros
-
-```http
-GET /api/jogos/?plataforma=ps5&genero=acao
-```
-
-## Regra de negócio — Aplicação de desconto
-
-A API permite aplicar descontos percentuais inteiros
-entre 1% e 90%, inclusive.
-
-O novo preço é calculado utilizando Decimal e
-arredondado para duas casas decimais.
-
-O preço atualizado é persistido no banco de dados
-e deve permanecer maior que zero.
-
-```http
-POST /api/jogos/1/aplicar_desconto/
-```
-
-Corpo:
+`POST /api/jogos/1/aplicar_desconto/`
 
 ```json
 {
@@ -507,214 +423,137 @@ Corpo:
 }
 ```
 
-Considerando um preço anterior de R$ 299,90,
-o preço atualizado será R$ 239,92.
+Um jogo de R$ 200,00 passa a custar R$ 160,00. O cálculo usa Decimal, com arredondamento de duas casas decimais, e persiste o novo preço.
 
-Resposta — HTTP 200 OK:
+## Filtros, busca, ordenação e paginação
 
-```json
-{
-    "id": 1,
-    "titulo": "God of War Ragnarok",
-    "percentual_desconto": "20",
-    "preco_atualizado": "239.92"
-}
-```
+| Recurso | Exemplos de parâmetros |
+|---|---|
+| Jogos | `?plataforma=PS5`, `?plataforma_id=1`, `?genero=acao` |
+| Plataformas | `?tipo=console`, `?fabricante=Sony` |
+| Clientes | `?cpf=12345678901`, `?email=cliente@example.com` |
+| Pedidos | `?cliente=1`, `?jogo=1`, `?status=aberto`, `?forma_pagamento=pix` |
 
-### Desconto inválido
+Os filtros podem ser combinados. Também estão disponíveis busca e ordenação:
 
-```json
-{
-    "percentual": 95
-}
-```
+- Jogos: busca por título; ordenação por preço, título e lançamento.
+- Plataformas: busca por nome e fabricante; ordenação por nome, fabricante e ano de lançamento.
+- Clientes: busca por nome, e-mail e CPF; ordenação por nome e e-mail.
+- Pedidos: busca por nome/e-mail do cliente e título do jogo; ordenação por data do pedido, valor total e status.
 
-Resposta — HTTP 400 Bad Request.
-
-O preço do jogo permanece inalterado.
-
-## Rota auxiliar — Resumo do catálogo
-
-A rota auxiliar foi implementada utilizando
-o decorator `@api_view`, independentemente do
-ModelViewSet.
+Exemplos:
 
 ```http
-GET /api/jogos/resumo/
+GET /api/jogos/?search=exemplo&ordering=-preco
+GET /api/pedidos/?cliente=1&status=aberto
+GET /api/jogos/resumo/?plataforma_id=1
+GET /api/plataformas/?page=1&page_size=5
 ```
 
-Exemplo de resposta:
+Por padrão, a paginação retorna 10 registros, com limite configurável de 100 por página.
 
-```json
-{
-    "total_jogos": 2,
-    "preco_medio": 150.0,
-    "estoque_total": 50
-}
-```
+## Validações e integridade
 
-A rota também aceita filtros por plataforma e gênero.
+- Preço do jogo e valor total do pedido maiores que zero.
+- Lançamento do jogo igual ou posterior a 01/01/1970.
+- Estoque não negativo.
+- CPF formado por 11 dígitos; e-mail e CPF únicos no banco. A validação não implementa o cálculo dos dígitos verificadores do CPF.
+- Nome da plataforma único.
+- IDs de plataforma, cliente e jogos devem corresponder a registros existentes.
+- O pedido deve conter pelo menos um jogo no cadastro.
+- Desconto inteiro entre 1 e 90, com preço resultante positivo.
+- IDs e data automática do pedido são somente leitura.
+- Exclusão de plataforma vinculada a jogos e de cliente vinculado a pedidos bloqueada por `PROTECT`.
+- Na API, a exclusão de jogos vinculados a pedidos é bloqueada para preservar o histórico.
 
-## Validações
-
-- O preço deve ser maior que zero.
-- A data de lançamento deve ser igual ou posterior
-  a 01/01/1970.
-- O estoque não pode ser negativo.
-- A plataforma deve corresponder às opções permitidas.
-- O desconto deve ser um número inteiro entre 1 e 90.
-- O preço final após o desconto deve ser maior que zero.
-- O identificador do jogo é somente leitura.
-
-### Exemplo de preço inválido
-
-Requisição com preço igual a zero:
-
-```json
-{
-    "titulo": "Jogo Teste",
-    "plataforma": "pc",
-    "genero": "aventura",
-    "preco": "0",
-    "estoque": 10,
-    "lancamento": "2024-01-01"
-}
-```
-
-Resposta — HTTP 400 Bad Request:
-
-```json
-{
-    "preco": [
-        "O preço do jogo deve ser maior que zero."
-    ]
-}
-```
-
-## Status HTTP
+### Status HTTP
 
 | Código | Significado |
 |---|---|
-| 200 | Operação realizada com sucesso |
+| 200 | Operação bem-sucedida |
 | 201 | Registro criado |
-| 204 | Registro excluído sem conteúdo de resposta |
-| 400 | Dados inválidos |
-| 404 | Recurso não encontrado |
-| 405 | Método HTTP não permitido |
+| 204 | Exclusão sem conteúdo na resposta |
+| 400 | Dados inválidos ou referência incorreta |
+| 404 | Registro não encontrado |
+| 405 | Método não permitido |
+| 409 | Conflito por relacionamento existente |
 
-## Funcionalidades extras
+## Testes e qualidade
 
-### Busca por título
-
-```http
-GET /api/jogos/?search=god
-```
-
-### Ordenação crescente por preço
-
-```http
-GET /api/jogos/?ordering=preco
-```
-
-### Ordenação decrescente por preço
-
-```http
-GET /api/jogos/?ordering=-preco
-```
-
-Também é possível ordenar por título e lançamento.
-
-### Paginação
-
-A API retorna 10 registros por página por padrão,
-permitindo configurar até 100 registros por página.
-
-```http
-GET /api/jogos/?page=2
-```
-
-```http
-GET /api/jogos/?page_size=5
-```
-
-## Testes automatizados
-
-Os testes foram implementados utilizando APITestCase,
-do Django REST Framework.
-
-Para executar:
+### Testes automatizados (APITestCase)
 
 ```bash
 python manage.py test jogos --verbosity 2
 ```
 
-### Cobertura dos cenários
+Os testes usam um banco temporário, separado do banco de desenvolvimento.
 
-| Categoria | Quantidade de testes |
+| Conjunto | Quantidade | Aprovados |
+|---|---:|---:|
+| Primeira entrega — jogos | 33 | 33 |
+| Segunda entrega — novas entidades e integridade | 15 | 15 |
+| **Total** | **48** | **48** |
+
+Resultado da validação local após o merge da GAME-04: 48 testes aprovados, nenhuma falha, em 1,709 s.
+
+### Testes no Postman — Entrega 2
+
+[Importar coleção da segunda entrega](docs/postman_collection_entrega2.json).
+
+Com o servidor Django ativo, importe a coleção, selecione todas as pastas e execute uma iteração na ordem original em um banco local de desenvolvimento. A coleção utiliza variáveis para armazenar os IDs dos dados fictícios criados e realiza a limpeza dos registros de teste ao final.
+
+| Categoria | Requisições |
 |---|---:|
-| CRUD | 6 |
-| Validações | 8 |
-| Erros HTTP | 2 |
-| Filtros | 3 |
-| Descontos | 6 |
-| Rota auxiliar | 3 |
-| Funcionalidades extras | 5 |
-| Total | 33 |
+| Plataformas | 6 |
+| Clientes | 8 |
+| Jogos e regras de negócio | 15 |
+| Pedidos e relacionamentos | 12 |
+| Integridade e limpeza | 9 |
+| **Total** | **50** |
 
-Os testes utilizam um banco de dados temporário,
-preservando os registros do ambiente de desenvolvimento.
+Execução registrada em 19/12/2026:
 
-## Coleção de requisições
+- 78 verificações aprovadas de 78 executadas (100%).
+- 0 falhas, 0 verificações ignoradas e 0 erros.
+- Tempo registrado: 6,308 s.
 
-A coleção de requisições do Postman está disponível em:
+![Resultado da coleção da Entrega 2](docs/resultado_testes_postman_entrega2.png)
 
-[Baixar coleção Postman](docs/postman_collection.json)
+A [coleção da Entrega 1](docs/postman_collection.json) e sua [evidência histórica](docs/resultado_testes_postman.png) foram preservadas. Alguns exemplos da coleção antiga utilizam o formato anterior do campo plataforma e não representam a API atual.
 
-### Resultado da validação no Postman
+### Evidências de modelagem no DBeaver
 
-- 40 requisições executadas.
-- 72 verificações realizadas.
-- 72 verificações aprovadas.
-- 0 falhas.
-- 100% de aproveitamento.
+A conexão ao MySQL foi validada no DBeaver. A consulta ao catálogo `information_schema.KEY_COLUMN_USAGE` retornou quatro relacionamentos nas tabelas da aplicação.
 
-![Resultado dos testes no Postman](docs/resultado_testes_postman.png)
+```sql
+SELECT
+    TABLE_NAME AS tabela,
+    COLUMN_NAME AS chave_estrangeira,
+    REFERENCED_TABLE_NAME AS tabela_referenciada,
+    REFERENCED_COLUMN_NAME AS coluna_referenciada
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME LIKE 'jogos_%'
+  AND REFERENCED_TABLE_NAME IS NOT NULL;
+```
 
-Para utilizá-la:
+![Tabelas da aplicação no DBeaver](docs/dbeaver_tabelas_entrega2.png)
 
-1. Abra o Postman.
-2. Clique em Import.
-3. Selecione o arquivo da coleção.
-4. Execute o servidor Django.
-5. Realize as requisições disponíveis.
+![Chaves estrangeiras no DBeaver](docs/dbeaver_relacionamentos_entrega2.png)
 
 ## Organização do desenvolvimento
-
-O desenvolvimento foi organizado utilizando GitHub Issues,
-GitHub Projects, branches e Pull Requests.
 
 | Demanda | Descrição |
 |---|---|
 | GAME-01 | Configuração, liderança e integração |
 | GAME-02 | Modelagem e Django Admin |
 | GAME-03 | Serializers e validações |
-| GAME-04 | CRUD, filtros e descontos |
-| GAME-05 | Testes, qualidade e documentação |
+| GAME-04 | CRUD, filtros, regras de negócio e tratamento de conflitos |
+| GAME-05 | Testes, documentação e evidências |
 
-As contribuições foram integradas à branch main por
-meio de Pull Requests, preservando o histórico individual
-dos commits.
-
-## Considerações finais
-
-A GameStore API aplica os principais conceitos de
-desenvolvimento Back-End, incluindo modelagem de dados,
-persistência, arquitetura REST, validações, regras de negócio,
-versionamento colaborativo e testes automatizados.
-
-O projeto foi desenvolvido para fins acadêmicos
-no Programa Trilhas.
+A integração é organizada por branches, Pull Requests e revisões de código. A entrega é acadêmica e destinada à execução local; a API não deve ser exposta em produção sem autenticação, autorização e configuração de segurança adequadas. Os testes utilizam dados fictícios.
 
 ---
 
 **Programa Trilhas | Projeto Final Back-End | Grupo 13 — 2026**
+
